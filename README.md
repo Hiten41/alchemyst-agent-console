@@ -26,6 +26,7 @@ Open http://localhost:3000. Try “Summarise the Q3 report”, “compare result
 ![Streaming tool call](media/stream.png)
 ![Context and event trace](media/context-and-trace.png)
 
-[Chaos demonstration](media/chaos.mp4) · [Normal server log](media/normal-log.json) · [Chaos server log](media/chaos-log.json)
+[Watch the chaos demonstration](https://hiten41.github.io/alchemyst-agent-console/) · [Download MP4](https://raw.githubusercontent.com/Hiten41/alchemyst-agent-console/main/media/chaos.mp4) · [Normal server log](media/normal-log.json) · [Chaos server log](media/chaos-log.json)
 
 This implementation and its verification were prepared with Codex assistance. The supplied agent server was used unchanged.
+
