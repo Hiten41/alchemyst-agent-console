@@ -1,0 +1,1 @@
+{"name":"agent-console","version":"1.0.0","private":true,"scripts":{"build":"next build","start":"next start","dev":"next dev"},"dependencies":{"next":"^15.5.0","react":"^19","react-dom":"^19"},"devDependencies":{"typescript":"^5","@types/node":"^22","@types/react":"^19","@types/react-dom":"^19"}}

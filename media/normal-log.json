@@ -1,0 +1,26 @@
+[
+  {
+    "timestamp": 1797090916830,
+    "type": "RESUME",
+    "data": {
+      "last_seq": 0
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090917061,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "Summarise the Q3 report"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090917485,
+    "type": "TOOL_ACK",
+    "data": {
+      "call_id": "tc_9eb25706"
+    },
+    "verdict": "ok"
+  }
+]
