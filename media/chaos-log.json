@@ -1,0 +1,460 @@
+[
+  {
+    "timestamp": 1797090923663,
+    "type": "RESUME",
+    "data": {
+      "last_seq": 0
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090923744,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "compare quarterly results"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090924233,
+    "type": "TOOL_ACK",
+    "data": {
+      "call_id": "tc_c51fa974"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090930316,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "inspect the database schema"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090935862,
+    "type": "TOOL_ACK_TIMEOUT",
+    "data": {
+      "call_id": "tc_474ce628"
+    },
+    "verdict": "violation"
+  },
+  {
+    "timestamp": 1797090936864,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "give a detailed document"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090937681,
+    "type": "PONG",
+    "data": {
+      "echo": "87a18f8e",
+      "latency_ms": 1
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090943421,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "analyze the report"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090948841,
+    "type": "TOOL_ACK_TIMEOUT",
+    "data": {
+      "call_id": "tc_1768fcaf"
+    },
+    "verdict": "violation"
+  },
+  {
+    "timestamp": 1797090949685,
+    "type": "PONG",
+    "data": {
+      "echo": "ac8ed136",
+      "latency_ms": 1
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090949983,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "compare quarterly results"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090956548,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "inspect the database schema"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090960648,
+    "type": "RESUME",
+    "data": {
+      "last_seq": 38
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090963133,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "give a detailed document"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090969695,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "analyze the report"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090974669,
+    "type": "PONG",
+    "data": {
+      "echo": "",
+      "latency_ms": 2
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090975094,
+    "type": "TOOL_ACK_TIMEOUT",
+    "data": {
+      "call_id": "tc_88164f84"
+    },
+    "verdict": "violation"
+  },
+  {
+    "timestamp": 1797090976283,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "compare quarterly results"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090982852,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "inspect the database schema"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090985991,
+    "type": "RESUME",
+    "data": {
+      "last_seq": 39
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090989415,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "give a detailed document"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797090995980,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "analyze the report"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091000007,
+    "type": "PONG",
+    "data": {
+      "echo": "5ae34ba0",
+      "latency_ms": 1
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091002549,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "compare quarterly results"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091009107,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "inspect the database schema"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091012158,
+    "type": "RESUME",
+    "data": {
+      "last_seq": 39
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091015696,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "give a detailed document"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091022266,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "analyze the report"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091026174,
+    "type": "PONG",
+    "data": {
+      "echo": "b81896bc",
+      "latency_ms": 1
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091028837,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "compare quarterly results"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091034257,
+    "type": "TOOL_ACK_TIMEOUT",
+    "data": {
+      "call_id": "tc_48a6e063"
+    },
+    "verdict": "violation"
+  },
+  {
+    "timestamp": 1797091035424,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "inspect the database schema"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091038189,
+    "type": "PONG",
+    "data": {
+      "echo": "e644fd35",
+      "latency_ms": 1
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091040954,
+    "type": "TOOL_ACK_TIMEOUT",
+    "data": {
+      "call_id": "tc_889bacd4"
+    },
+    "verdict": "violation"
+  },
+  {
+    "timestamp": 1797091042021,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "give a detailed document"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091048566,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "analyze the report"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091050190,
+    "type": "PONG",
+    "data": {
+      "echo": "ef8ba184",
+      "latency_ms": 1
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091055137,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "compare quarterly results"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091060572,
+    "type": "TOOL_ACK_TIMEOUT",
+    "data": {
+      "call_id": "tc_fe0073a5"
+    },
+    "verdict": "violation"
+  },
+  {
+    "timestamp": 1797091061717,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "inspect the database schema"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091062199,
+    "type": "PONG",
+    "data": {
+      "echo": "dadc67dc",
+      "latency_ms": 2
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091067262,
+    "type": "TOOL_ACK_TIMEOUT",
+    "data": {
+      "call_id": "tc_446c1b21"
+    },
+    "verdict": "violation"
+  },
+  {
+    "timestamp": 1797091068306,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "give a detailed document"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091074426,
+    "type": "RESUME",
+    "data": {
+      "last_seq": 44
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091074902,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "analyze the report"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091080323,
+    "type": "TOOL_ACK_TIMEOUT",
+    "data": {
+      "call_id": "tc_7cda10fe"
+    },
+    "verdict": "violation"
+  },
+  {
+    "timestamp": 1797091081478,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "compare quarterly results"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091087040,
+    "type": "RESUME",
+    "data": {
+      "last_seq": 45
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091088043,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "inspect the database schema"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091094600,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "give a detailed document"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091100993,
+    "type": "TOOL_ACK_TIMEOUT",
+    "data": {
+      "call_id": "tc_448c9ca2"
+    },
+    "verdict": "violation"
+  },
+  {
+    "timestamp": 1797091101056,
+    "type": "PONG",
+    "data": {
+      "echo": "",
+      "latency_ms": 1
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091101159,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "analyze the report"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091107707,
+    "type": "USER_MESSAGE",
+    "data": {
+      "content": "compare quarterly results"
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091113056,
+    "type": "PONG",
+    "data": {
+      "echo": "7c8a42d5",
+      "latency_ms": 1
+    },
+    "verdict": "ok"
+  },
+  {
+    "timestamp": 1797091113149,
+    "type": "TOOL_ACK_TIMEOUT",
+    "data": {
+      "call_id": "tc_a8756d9c"
+    },
+    "verdict": "violation"
+  }
+]
