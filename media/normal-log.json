@@ -1,6 +1,6 @@
 [
   {
-    "timestamp": 1797090916830,
+    "timestamp": 1797108168987,
     "type": "RESUME",
     "data": {
       "last_seq": 0
@@ -8,7 +8,7 @@
     "verdict": "ok"
   },
   {
-    "timestamp": 1797090917061,
+    "timestamp": 1797108169316,
     "type": "USER_MESSAGE",
     "data": {
       "content": "Summarise the Q3 report"
@@ -16,10 +16,10 @@
     "verdict": "ok"
   },
   {
-    "timestamp": 1797090917485,
+    "timestamp": 1797108169666,
     "type": "TOOL_ACK",
     "data": {
-      "call_id": "tc_9eb25706"
+      "call_id": "tc_019bef12"
     },
     "verdict": "ok"
   }

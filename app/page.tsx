@@ -62,21 +62,47 @@ export default function Page() {
     [notices, setNotices] = useState<string[]>([]);
   const socket = useRef<WebSocket | null>(null),
     commit = useRef(0),
+    offset = useRef(0),
+    orderRef = useRef(new OrderedBuffer<Frame>()),
+    lastProgress = useRef(0),
+    active = useRef(false),
+    awaiting = useRef(new Map<string, number>()),
     acks = useRef(new Set<string>());
   useEffect(() => {
     let stopped = false,
       delay = 500,
       retry: ReturnType<typeof setTimeout>,
       opened = false;
-    const order = new OrderedBuffer<Frame>();
+
     let gapTimer: ReturnType<typeof setTimeout> | undefined;
+    const watchdog = setInterval(() => {
+      const ws = socket.current;
+      if (
+        active.current &&
+        ws?.readyState === WebSocket.OPEN &&
+        Date.now() - lastProgress.current >= 1000
+      ) {
+        ws.send(
+          JSON.stringify({
+            type: "RESUME",
+            last_seq: Math.max(0, commit.current - offset.current),
+          }),
+        );
+        lastProgress.current = Date.now();
+      }
+    }, 250);
     function connect() {
       const ws = new WebSocket("ws://localhost:4747/ws");
       socket.current = ws;
       ws.onopen = () => {
         if (stopped) return;
         if (opened || commit.current === 0)
-          ws.send(JSON.stringify({ type: "RESUME", last_seq: commit.current }));
+          ws.send(
+            JSON.stringify({
+              type: "RESUME",
+              last_seq: Math.max(0, commit.current - offset.current),
+            }),
+          );
         opened = true;
         delay = 500;
         setStatus("Connected");
@@ -90,7 +116,19 @@ export default function Page() {
           return;
         }
         if (!f || !Number.isSafeInteger(f.seq)) return;
-        if (f.type === "PING") {
+        const order = orderRef.current;
+        const rawSeq = f.seq;
+        // Replay may deliver a call while the server is delaying its original send.
+        // Retry on late delivery only while the rendered card still lacks a result.
+        if (f.type === "TOOL_RESULT") awaiting.current.delete(f.call_id);
+        if (f.type === "TOOL_CALL" && acks.current.has(f.call_id)) {
+          const sent = awaiting.current.get(f.call_id);
+          if (sent !== undefined && Date.now() - sent > 800) {
+            ws.send(JSON.stringify({ type: "TOOL_ACK", call_id: f.call_id }));
+            awaiting.current.set(f.call_id, Date.now());
+          }
+        }
+        if (f.type === "PING" && rawSeq > order.received) {
           ws.send(JSON.stringify({ type: "PONG", echo: f.challenge }));
           if (!f.challenge)
             setNotices((n) => [...n, "Empty heartbeat acknowledged"]);
@@ -100,10 +138,31 @@ export default function Page() {
           setNotices((n) => [...n, "Buffered out-of-order frame " + f.seq]);
         const batch = order
           .accept(f)
-          .map((frame) => ({ frame, time: Date.now() }));
-        if (batch.length) setRows((old) => old.concat(batch));
-        if (!order.hasGap) {clearTimeout(gapTimer);gapTimer=undefined}
-        else if (!gapTimer) gapTimer=setTimeout(()=>{gapTimer=undefined;if(ws.readyState===1 && order.hasGap) ws.send(JSON.stringify({type:"RESUME",last_seq:commit.current}))},350);
+          .map((frame) => ({
+            frame: { ...frame, seq: frame.seq + offset.current },
+            time: Date.now(),
+          }));
+        if (batch.length) {
+          for (const { frame } of batch) {
+            if (frame.type !== "PING") lastProgress.current = Date.now();
+            if (frame.type === "STREAM_END") active.current = false;
+          }
+          setRows((old) => old.concat(batch));
+        }
+        if (!order.hasGap) {
+          clearTimeout(gapTimer);
+          gapTimer = undefined;
+        } else if (!gapTimer)
+          gapTimer = setTimeout(() => {
+            gapTimer = undefined;
+            if (ws.readyState === 1 && order.hasGap)
+              ws.send(
+                JSON.stringify({
+                  type: "RESUME",
+                  last_seq: Math.max(0, commit.current - offset.current),
+                }),
+              );
+          }, 350);
       };
       ws.onclose = () => {
         if (stopped) return;
@@ -119,7 +178,9 @@ export default function Page() {
     connect();
     return () => {
       stopped = true;
-      clearTimeout(retry);clearTimeout(gapTimer);
+      clearInterval(watchdog);
+      clearTimeout(retry);
+      clearTimeout(gapTimer);
       socket.current?.close();
     };
   }, []);
@@ -139,6 +200,7 @@ export default function Page() {
           JSON.stringify({ type: "TOOL_ACK", call_id: f.call_id }),
         );
         acks.current.add(f.call_id);
+        awaiting.current.set(f.call_id, Date.now());
       }
     }
     if (rows.length) commit.current = rows[rows.length - 1].frame.seq;
@@ -221,9 +283,14 @@ export default function Page() {
             onSubmit={(e) => {
               e.preventDefault();
               if (!draft.trim() || socket.current?.readyState !== 1) return;
+              awaiting.current.clear();
+              offset.current += orderRef.current.received;
+              orderRef.current = new OrderedBuffer<Frame>();
               socket.current.send(
                 JSON.stringify({ type: "USER_MESSAGE", content: draft }),
               );
+              active.current = true;
+              lastProgress.current = Date.now();
               setPrompts((x) => [...x, draft]);
               setDraft("");
             }}
@@ -355,4 +422,3 @@ export default function Page() {
     </main>
   );
 }
-

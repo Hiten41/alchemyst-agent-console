@@ -20,4 +20,8 @@ For fifty streams I would maintain independent indexed stores, subscribe each pa
 
 The supplied server replays recorded events. Its handleResume implementation explicitly does not restart an aborted generation script. A client can recover all emitted events; it cannot recover tokens the server never generated. Real continuation needs a server-side checkpoint or continued generation while the transport disconnects.
 
-The recorded chaos run exposed late tool acknowledgments. After that run, the client gained a 350 ms gap timer that requests replay if a future frame remains buffered. This is a mitigation. The recording predates that change, and does not establish that every timeout has been eliminated.
+## Multiple turns and stalled delivery
+
+The mock server resets its sequence and history on every USER_MESSAGE. Carrying the previous receive cursor into a new turn discarded valid calls as duplicates. Each new turn now gets a fresh ordering buffer. A cumulative offset preserves unique React keys for earlier turns. RESUME subtracts that offset to send a cursor in the current turn's numbering.
+
+A missing final frame produces no visible sequence gap. During an active turn, a second without progress triggers a replay request. An explicit gap gets a shorter 350 ms timer. The mock server records calls before simulated latency and installs its acknowledgment listener after the delay. A replay can therefore reach the UI before that listener exists. A late duplicate of a still-pending call can retry the acknowledgment without creating another card. This race can produce an unexpected acknowledgment in the log. The server lacks an acknowledgment receipt, so the client cannot prove exactly-once delivery.
