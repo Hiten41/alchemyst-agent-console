@@ -3,6 +3,103 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { OrderedBuffer, diffKind } from "./ordering";
 import type { ServerMessage as Frame } from "./protocol";
 type Row = { frame: Frame; time: number };
+const titles: Record<string, string> = {
+  lookup_metric: "Metric lookup",
+  fetch_dataset: "Fetch dataset",
+  compute_correlation: "Calculate correlation",
+  analyze_schema: "Analyze schema",
+  search_knowledge_base: "Search knowledge base",
+  TOKEN: "Response text",
+  TOOL_CALL: "Tool request",
+  TOOL_RESULT: "Tool result",
+  CONTEXT_SNAPSHOT: "Context updated",
+  PING: "Heartbeat acknowledged",
+  STREAM_END: "Response complete",
+  ERROR: "Error",
+};
+function title(key: string) {
+  return (
+    titles[key] ??
+    key
+      .replace(/^ctx_/, "")
+      .replaceAll("_", " ")
+      .replace(/^./, (c) => c.toUpperCase())
+  );
+}
+function Fields({ data }: { data: unknown }) {
+  if (!data || typeof data !== "object") return <>{String(data ?? "None")}</>;
+  return (
+    <dl>
+      {Object.entries(data).map(([key, value]) => (
+        <div key={key}>
+          <dt>{title(key)}</dt>
+          <dd>
+            {value && typeof value === "object" ? (
+              <details>
+                <summary>Show details</summary>
+                <Fields data={value} />
+              </details>
+            ) : (
+              String(value ?? "None")
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+function ToolView({
+  call,
+  result,
+}: {
+  call: Extract<Frame, { type: "TOOL_CALL" }>;
+  result: unknown;
+}) {
+  if (
+    call.tool_name === "lookup_metric" &&
+    call.args.metric === "revenue_yoy" &&
+    result &&
+    typeof result === "object" &&
+    "raw_amount" in result &&
+    typeof result.raw_amount === "number" &&
+    "value" in result &&
+    "currency" in result &&
+    result.currency === "USD"
+  ) {
+    return (
+      <div className="metric">
+        <div>
+          <label>
+            Revenue &middot; {String(call.args.quarter).replace("-", " ")}
+          </label>
+          <b>
+            {new Intl.NumberFormat("en-US", {
+              style: "currency",
+              currency: "USD",
+              maximumFractionDigits: 0,
+            }).format(result.raw_amount)}
+          </b>
+        </div>
+        <div>
+          <label>Year-over-year growth</label>
+          <b className="growth">{String(result.value)}</b>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <>
+      <h4>Request</h4>
+      <Fields data={call.args} />
+      {result !== undefined && (
+        <>
+          <h4>Result</h4>
+          <Fields data={result} />
+        </>
+      )}
+    </>
+  );
+}
 function Tree({
   value,
   previous,
@@ -12,7 +109,7 @@ function Tree({
   previous: unknown;
   label: string;
 }) {
-  const [open, setOpen] = useState(false),
+  const [open, setOpen] = useState(label === "Context data"),
     [limit, setLimit] = useState(30);
   const obj = value !== null && typeof value === "object";
   const current = obj ? (value as Record<string, unknown>) : {};
@@ -54,7 +151,7 @@ export default function Page() {
   const [rows, setRows] = useState<Row[]>([]),
     [status, setStatus] = useState("Connecting"),
     [draft, setDraft] = useState(""),
-    [prompts, setPrompts] = useState<string[]>([]),
+    [prompts, setPrompts] = useState<{ text: string; start: number }[]>([]),
     [filter, setFilter] = useState(""),
     [history, setHistory] = useState(-1),
     [ctx, setCtx] = useState(""),
@@ -136,12 +233,10 @@ export default function Page() {
         if (f.seq <= order.received) return;
         if (f.seq > order.received + 1)
           setNotices((n) => [...n, "Buffered out-of-order frame " + f.seq]);
-        const batch = order
-          .accept(f)
-          .map((frame) => ({
-            frame: { ...frame, seq: frame.seq + offset.current },
-            time: Date.now(),
-          }));
+        const batch = order.accept(f).map((frame) => ({
+          frame: { ...frame, seq: frame.seq + offset.current },
+          time: Date.now(),
+        }));
         if (batch.length) {
           for (const { frame } of batch) {
             if (frame.type !== "PING") lastProgress.current = Date.now();
@@ -205,6 +300,15 @@ export default function Page() {
     }
     if (rows.length) commit.current = rows[rows.length - 1].frame.seq;
   }, [rows]);
+  const conversation = useRef<HTMLDivElement>(null);
+  const trace = useRef<HTMLDivElement>(null);
+  const follow = useRef(true);
+  useLayoutEffect(() => {
+    if (conversation.current && follow.current)
+      conversation.current.scrollTop = conversation.current.scrollHeight;
+    if (trace.current && !filter && type === "All")
+      trace.current.scrollTop = trace.current.scrollHeight;
+  }, [rows, prompts, filter, type]);
   const groups: { row: Row; text: string; count: number; end: number }[] = [];
   const results = new Map<string, unknown>();
   for (const row of rows) {
@@ -245,44 +349,77 @@ export default function Page() {
   return (
     <main>
       <header>
-        <h1>Agent console</h1>
-        <strong>{status}</strong>
+        <i aria-hidden="true">&#8779;</i>
+        <h1>Relay</h1>
+        <span> / </span> Agent console <code>localhost:4747</code>
+        <strong className={status}>{status}</strong>
       </header>
       <section>
         <article>
-          <h2>Conversation</h2>
-          {prompts.map((s, i) => (
-            <p key={i} className="prompt">
-              {s}
-            </p>
-          ))}
-          {groups.map(({ row: { frame: f }, text }) =>
-            f.type === "TOKEN" ? (
-              <span key={f.seq} id={"chat" + f.seq}>
-                {text}
-              </span>
-            ) : f.type === "TOOL_CALL" ? (
-              <details open key={f.seq} id={"chat" + f.seq}>
-                <summary onClick={() => jump("trace" + f.seq)}>
-                  {f.tool_name} ·{" "}
-                  {results.has(f.call_id) ? "Complete" : "Waiting"}
-                </summary>
-                <pre>
-                  {JSON.stringify(f.args, null, 2)}
-                  {"\n"}
-                  {JSON.stringify(results.get(f.call_id), null, 2)}
-                </pre>
-              </details>
-            ) : f.type === "STREAM_END" ? (
-              <hr key={f.seq} />
-            ) : f.type === "ERROR" ? (
-              <p key={f.seq}>{f.message}</p>
-            ) : null,
-          )}
+          <h2>
+            Conversation{" "}
+            <small>
+              {prompts.length} {prompts.length === 1 ? "turn" : "turns"}
+            </small>
+          </h2>
+          <div
+            className="conversation"
+            ref={conversation}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              follow.current =
+                el.scrollHeight - el.scrollTop - el.clientHeight < 75;
+            }}
+          >
+            {!prompts.length && (
+              <div className="empty">
+                <h3>Start a conversation</h3>
+                <p>
+                  Ask about a report, compare datasets or inspect a database
+                  schema.
+                </p>
+              </div>
+            )}
+            {prompts.map((prompt, index) => (
+              <div className="turn" key={index}>
+                <p className="prompt">{prompt.text}</p>
+                <b className="agent">Alchemyst</b>
+                {groups
+                  .filter(
+                    (g) =>
+                      g.row.frame.seq > prompt.start &&
+                      g.row.frame.seq <=
+                        (prompts[index + 1]?.start ?? Infinity),
+                  )
+                  .map(({ row: { frame: f }, text }) =>
+                    f.type === "TOKEN" ? (
+                      <span key={f.seq} id={"chat" + f.seq}>
+                        {text}
+                      </span>
+                    ) : f.type === "TOOL_CALL" ? (
+                      <details key={f.seq} id={"chat" + f.seq}>
+                        <summary onClick={() => jump("trace" + f.seq)}>
+                          <b>{title(f.tool_name)}</b>
+                          <small>
+                            {results.has(f.call_id) ? "Complete" : "Waiting"}
+                          </small>
+                        </summary>
+                        <ToolView call={f} result={results.get(f.call_id)} />
+                      </details>
+                    ) : f.type === "STREAM_END" ? (
+                      <hr key={f.seq} />
+                    ) : f.type === "ERROR" ? (
+                      <p key={f.seq}>{f.message}</p>
+                    ) : null,
+                  )}
+              </div>
+            ))}{" "}
+          </div>{" "}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               if (!draft.trim() || socket.current?.readyState !== 1) return;
+              follow.current = true;
               awaiting.current.clear();
               offset.current += orderRef.current.received;
               orderRef.current = new OrderedBuffer<Frame>();
@@ -291,7 +428,9 @@ export default function Page() {
               );
               active.current = true;
               lastProgress.current = Date.now();
-              setPrompts((x) => [...x, draft]);
+              setPrompts((x) => [...x, { text: draft, start: offset.current }]);
+              setCtx("");
+              setHistory(-1);
               setDraft("");
             }}
           >
@@ -308,7 +447,9 @@ export default function Page() {
         </article>
         <aside>
           <details open>
-            <summary>Agent trace</summary>
+            <summary>
+              Event trace <small>{rows.length} frames</small>
+            </summary>
             <input
               aria-label="Search trace"
               value={filter}
@@ -326,10 +467,12 @@ export default function Page() {
                 "ERROR",
                 "STREAM_END",
               ].map((s) => (
-                <option key={s}>{s}</option>
+                <option value={s} key={s}>
+                  {title(s)}
+                </option>
               ))}
             </select>
-            <div className="scroll">
+            <div className="scroll" ref={trace}>
               {groups.map(({ row: { frame: f, time }, text, count, end }) => {
                 const label =
                   f.type === "TOKEN"
@@ -338,9 +481,17 @@ export default function Page() {
                       " tokens (" +
                       ((end - time) / 1000).toFixed(1) +
                       "s)"
-                    : f.type === "PING"
-                      ? "PING → PONG"
-                      : f.type;
+                    : title(f.type);
+                const request =
+                  "call_id" in f
+                    ? rows.find(
+                        (r) =>
+                          r.frame.type === "TOOL_CALL" &&
+                          r.frame.call_id === f.call_id,
+                      )?.frame
+                    : undefined;
+                const tool =
+                  request?.type === "TOOL_CALL" ? title(request.tool_name) : "";
                 const detail =
                   "call_id" in f
                     ? f.call_id
@@ -349,7 +500,14 @@ export default function Page() {
                       : "";
                 if (
                   (type !== "All" && type !== f.type) ||
-                  !(label + detail + text)
+                  !(
+                    label +
+                    detail +
+                    text +
+                    tool +
+                    f.type +
+                    (request?.type === "TOOL_CALL" ? request.tool_name : "")
+                  )
                     .toLowerCase()
                     .includes(filter.toLowerCase())
                 )
@@ -370,53 +528,71 @@ export default function Page() {
                         )
                       }
                     >
-                      #{f.seq} {label} {detail}
+                      <em>#{f.seq}</em> <span className={f.type}>{label}</span>{" "}
+                      {tool && <span className="toolLabel">{tool}</span>}
                     </summary>
-                    <pre>{text || detail || f.type}</pre>
+                    {text ? (
+                      <pre>{text}</pre>
+                    ) : (
+                      <Fields
+                        data={
+                          f.type === "CONTEXT_SNAPSHOT"
+                            ? { context_id: f.context_id }
+                            : f
+                        }
+                      />
+                    )}
                   </details>
                 );
               })}
             </div>
           </details>
-          <h2>Context inspector</h2>
-          {series[pos] && (
-            <>
-              <select
-                aria-label="Context"
-                value={selected}
-                onChange={(e) => {
-                  setCtx(e.target.value);
-                  setHistory(-1);
-                }}
-              >
-                {Array.from(new Set(snaps.map((x) => x.context_id))).map(
-                  (k) => (
-                    <option key={k}>{k}</option>
-                  ),
-                )}
-              </select>
-              <label>
-                {" "}
-                Snapshot {pos + 1}/{series.length}
-                <input
-                  type="range"
-                  min="0"
-                  max={series.length - 1}
-                  value={pos}
-                  onChange={(e) => setHistory(+e.target.value)}
+          <div className="inspect">
+            <h2>Context inspector</h2>
+            {!series[pos] && <p>Waiting for the first snapshot</p>}
+            {series[pos] && (
+              <>
+                <select
+                  aria-label="Context"
+                  value={selected}
+                  onChange={(e) => {
+                    setCtx(e.target.value);
+                    setHistory(-1);
+                  }}
+                >
+                  {Array.from(new Set(snaps.map((x) => x.context_id))).map(
+                    (k) => (
+                      <option key={k} value={k}>
+                        {title(k)}
+                      </option>
+                    ),
+                  )}
+                </select>
+                <label>
+                  {" "}
+                  Snapshot {pos + 1}/{series.length}
+                  <input
+                    type="range"
+                    min="0"
+                    max={series.length - 1}
+                    value={pos}
+                    onChange={(e) => setHistory(+e.target.value)}
+                  />
+                </label>
+                <Tree
+                  label="Context data"
+                  value={series[pos].data}
+                  previous={series[pos - 1]?.data}
                 />
-              </label>
-              <Tree
-                label="Context data"
-                value={series[pos].data}
-                previous={series[pos - 1]?.data}
-              />
-            </>
-          )}
-          <h2>Connection events</h2>
-          {notices.slice(-4).map((n, i) => (
-            <p key={i}>{n}</p>
-          ))}
+              </>
+            )}
+          </div>
+          <footer>
+            {!notices.length && "No connection events"}
+            {notices.slice(-1).map((n, i) => (
+              <p key={i}>{n}</p>
+            ))}
+          </footer>
         </aside>
       </section>
     </main>

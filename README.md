@@ -24,7 +24,7 @@ Open http://localhost:3000. Try “Summarise the Q3 report”, “compare result
 ## Recorded evidence
 
 ![Streaming tool call](media/stream.png)
-![Context and event trace](media/context-and-trace.png)
+The recording opens with a normal-mode lookup, then switches to chaos mode. The chaos log covers the full six-prompt test session.
 
 [Watch the chaos demonstration](https://hiten41.github.io/alchemyst-agent-console/) · [Download MP4](https://raw.githubusercontent.com/Hiten41/alchemyst-agent-console/main/media/chaos.mp4) · [Normal server log](media/normal-log.json) · [Chaos server log](media/chaos-log.json)
 
